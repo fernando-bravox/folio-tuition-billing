@@ -4,11 +4,13 @@
 
 Pay the $52 science lab invoice. The available credit falls to $441.50 and a second payment is blocked.
 
+[Open live demo ↗](https://fernando-bravox.github.io/fernando-bravox/campus.html#Folio) · [All seven projects](https://fernando-bravox.github.io/fernando-bravox/)
+
 ![Folio application](preview.jpg)
 
 ## Try it
 
-Download [index.html](index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
+Download [index.html](https://github.com/fernando-bravox/folio-tuition-billing/raw/refs/heads/main/index.html) and open it locally in a desktop browser. The standalone demo saves changes in browser storage and uses fictional data. The API edition runs separately.
 
 ## Server edition
 
