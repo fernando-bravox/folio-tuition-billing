@@ -29,8 +29,19 @@ export function apply(source, a) {
     throw Error("Enter a short description.");
   const s = structuredClone(source);
   switch (a.type) {
+    case "fund":
+      transfer(s, { amount: a.amount, label: "Add credit", credit: true });
+      break;
+    case "void": {
+      const b = s.bills.find((b) => b.id === a.id);
+      if (!b || b.paid || b.void) throw Error("Invalid invoice.");
+      b.void = true;
+      break;
+    }
     case "issue":
     case "pay":
+      if (a.type === "pay" && s.bills.some((b) => b.id === a.id && b.void))
+        throw Error("Invalid invoice.");
       billing(s, a);
       break;
     default:

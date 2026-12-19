@@ -24,3 +24,12 @@ test("Serialize competing updates and isolate schools", async () => {
   const db = await globalThis.portfolioDB;
   await (db.close ? db.close() : db.end());
 });
+test("Additional workflow and state changes", () => {
+  const state = seed("oak");
+  const n = apply(state, { type: "void", id: 4105, version: 0 });
+  assert.throws(() => apply(n, { type: "pay", id: 4105, version: 1 }));
+  assert.equal(
+    apply(n, { type: "fund", amount: 100, version: 1 }).balance,
+    49450,
+  );
+});

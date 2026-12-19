@@ -1,4 +1,5 @@
 "use client";
+import { LanguageProvider, Languages, useLocale } from "./locale.jsx";
 import React, { useState, useEffect } from "react";
 import { ArrowLeft, ArrowUpRight, ArrowDownLeft, Layers } from "lucide-react";
 import { seed, apply } from "../projects/domain.js";
@@ -9,10 +10,11 @@ const config = [
   Layers,
   "#c6b6ff",
 ];
-const money = (n) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    n / 100,
-  );
+const formatAmount = (n, lang) =>
+  new Intl.NumberFormat(lang === "es" ? "es-EC" : "en-US", {
+    style: "currency",
+    currency: "USD",
+  }).format(n / 100);
 const sum = (rows) => rows.reduce((t, b) => t + b.amount, 0);
 const sample = "4101,3250\n4102,7500\n4104,1000";
 function Art({ i }) {
@@ -87,29 +89,31 @@ function Art({ i }) {
   );
 }
 function Summary({ i, title, value, caption }) {
+  const { t, lang } = useLocale();
   return (
     <div className="hero">
       <Art i={i} />
-      <small>{title}</small>
+      <small>{t(title)}</small>
       <strong>{value}</strong>
-      {caption}
+      {t(caption)}
     </div>
   );
 }
 function Fields({ invoice = false }) {
+  const { t, lang } = useLocale();
   return (
     <>
       <label>
-        {invoice ? "Fee description" : "Memo"}
+        {t(invoice ? "Fee description" : "Memo")}
         <input
           name="label"
-          placeholder={invoice ? "Music class" : "Lunch"}
+          placeholder={t(invoice ? "Music class" : "Lunch")}
           required
           maxLength="70"
         />
       </label>
       <label>
-        Amount in USD
+        {t("Amount in USD")}
         <input
           type="number"
           name="amount"
@@ -124,38 +128,77 @@ function Fields({ invoice = false }) {
   );
 }
 function Bills({ s, send, act }) {
-  const due = s.bills.filter((b) => !b.paid);
+  const { t, lang } = useLocale();
+  const money = (n) => formatAmount(n, lang);
+  const due = s.bills.filter((b) => !b.paid && !b.void);
   return (
     <div className="split">
       <div>
         <Summary
           i={1}
-          title="OUTSTANDING"
+          title={t("OUTSTANDING")}
           value={money(sum(due))}
-          caption={due.length + " open invoices"}
+          caption={
+            due.length +
+            (lang === "es"
+              ? due.length === 1
+                ? " factura pendiente"
+                : " facturas pendientes"
+              : due.length === 1
+                ? " open invoice"
+                : " open invoices")
+          }
         />
         <form onSubmit={send("issue")}>
-          <h3>Create invoice</h3>
+          <h3>{t("Create invoice")}</h3>
           <Fields invoice />
-          <button>Issue invoice</button>
+          <button>{t("Issue invoice")}</button>
         </form>
       </div>
       <article>
-        <h3>Invoices</h3>
-        <p>Available credit · {money(s.balance)}</p>
+        <h3>{t("Invoices")}</h3>
+        <p>
+          {t("Available credit")} · {money(s.balance)}
+        </p>
+        <form onSubmit={send("fund")} className="bar">
+          <input
+            name="amount"
+            type="number"
+            min="0.01"
+            max="10000"
+            step=".01"
+            required
+            aria-label={t("Amount in USD")}
+            placeholder={t("Amount in USD")}
+          />
+          <button>{t("Add credit")}</button>
+        </form>
         {s.bills.map((b) => (
           <div className="row" key={b.id}>
             <div>
-              {b.label}
+              {t(b.label)}
               <p>INV-{b.id}</p>
             </div>
             <b>{money(b.amount)}</b>
-            {b.paid ? (
-              <em>Paid</em>
+            {b.void ? (
+              <em>{t("Voided")}</em>
+            ) : b.paid ? (
+              <em>{t("Paid")}</em>
             ) : (
-              <button onClick={() => act({ type: "pay", id: b.id })}>
-                Pay
-              </button>
+              <>
+                <button
+                  className="secondary"
+                  onClick={() => {
+                    if (confirm(t("Void this invoice?")))
+                      act({ type: "void", id: b.id });
+                  }}
+                >
+                  {t("Void")}
+                </button>
+                <button onClick={() => act({ type: "pay", id: b.id })}>
+                  {t("Pay")}
+                </button>
+              </>
             )}
           </div>
         ))}
@@ -163,7 +206,24 @@ function Bills({ s, send, act }) {
     </div>
   );
 }
+function exportCsv(rows) {
+  const cell = (x) => {
+    let v = String(x);
+    if (typeof x === "string" && /^\s*[=+@-]/.test(v)) v = "'" + v;
+    return '"' + v.replaceAll('"', '""') + '"';
+  };
+  const blob = new Blob(
+    ["\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n")],
+    { type: "text/csv;charset=utf-8" },
+  );
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = config[0] + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 function Workspace({ i, school, setSchool, offline }) {
+  const { t, lang } = useLocale();
   const [s, set] = useState(null),
     [busy, lock] = useState(false),
     [msg, note] = useState("");
@@ -223,11 +283,12 @@ function Workspace({ i, school, setSchool, offline }) {
   return (
     <div style={{ "--accent": color }}>
       <header>
-        <a href="https://github.com/fernando-bravox">
-          <ArrowLeft /> All projects
+        <Languages />
+        <a href="https://fernando-bravox.github.io/fernando-bravox/">
+          <ArrowLeft /> {t("All projects")}
         </a>
         <select
-          aria-label="Demo school"
+          aria-label={t("Demo school")}
           disabled={busy}
           value={school}
           onChange={(e) => setSchool(e.target.value)}
@@ -241,12 +302,32 @@ function Workspace({ i, school, setSchool, offline }) {
           <Icon />
           {name}
         </h2>
-        <small>{title.toUpperCase()}</small>
+        <small>{t(title).toUpperCase()}</small>
+        {s && (
+          <button
+            className="secondary"
+            onClick={() => {
+              const rows = [
+                ["Invoice", "Memo", "Cents", "Status"],
+                ...s.bills.map((b) => [
+                  b.id,
+                  t(b.label),
+                  b.amount,
+                  t(b.void ? "Voided" : b.paid ? "Paid" : "Pending"),
+                ]),
+              ];
+              rows[0] = rows[0].map(t);
+              exportCsv(rows);
+            }}
+          >
+            {t("Export CSV")}
+          </button>
+        )}
       </div>
       <div role="status">
-        {busy ? "Syncing…" : msg || "Sandbox · fictional data"}
+        {t(busy ? "Syncing…" : msg || "Sandbox · fictional data")}
         {msg && msg !== "Saved successfully" && (
-          <button onClick={() => act()}>Refresh</button>
+          <button onClick={() => act()}>{t("Refresh")}</button>
         )}
       </div>
       <fieldset disabled={busy}>
@@ -255,7 +336,15 @@ function Workspace({ i, school, setSchool, offline }) {
     </div>
   );
 }
-export default function Page({ offline = false }) {
+export default function Page(props) {
+  return (
+    <LanguageProvider>
+      <Screen {...props} />
+    </LanguageProvider>
+  );
+}
+function Screen({ offline = false }) {
+  const { t, lang } = useLocale();
   const [school, setSchool] = useState("oak");
   return (
     <main>
@@ -266,7 +355,9 @@ export default function Page({ offline = false }) {
         offline={offline}
       />
       <footer>
-        {offline ? "Offline demo · browser storage" : "API demo · PostgreSQL"}
+        {t(
+          offline ? "Offline demo · browser storage" : "API demo · PostgreSQL",
+        )}
       </footer>
     </main>
   );
