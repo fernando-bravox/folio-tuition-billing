@@ -3,7 +3,8 @@
   "port": 4101,
   "keys": [
     "folio-tuition-billing-oak",
-    "folio-tuition-billing-bay"
+    "folio-tuition-billing-bay",
+    "sections"
   ],
   "cover": "../preview.jpg",
   "app": "../index.html"

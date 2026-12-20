@@ -8,6 +8,16 @@ Create, edit and delete invoice drafts. Issue a draft to give it a permanent inv
 
 ![Folio application](preview.jpg)
 
+## Workspace navigation
+
+**Overview** · Invoices · Receipts · Payment plans · Collections · Billing report
+
+**Resumen** · Facturación · Recibos · Planes de pago · Cobranza · Informe de cobros
+
+Open a report row to schedule a follow-up. Search and filter the report before exporting CSV. The calendar and payment plans records are saved with the active account and workspace. Guest changes last only for the current visit.
+
+Entra desde el portafolio o usa el servidor SQLite para ver las seis secciones. El archivo HTML sin sesión mantiene la vista principal.
+
 ## Run Folio with accounts and SQLite
 
 [Download this repository as a ZIP](https://github.com/fernando-bravox/folio-tuition-billing/archive/refs/heads/main.zip). Extract it, open a terminal at the repository root and use Node.js 24. This edition uses built-in Node modules and the bundled browser client.
