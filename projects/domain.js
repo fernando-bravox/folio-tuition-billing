@@ -29,6 +29,33 @@ export function apply(source, a) {
     throw Error("Enter a short description.");
   const s = structuredClone(source);
   switch (a.type) {
+    case "create":
+    case "update":
+    case "delete": {
+      const rows = (s.drafts ??= []);
+      const index = rows.findIndex((row) => row.id === a.id);
+      const previous = rows[index];
+      if (a.type !== "create" && !previous) throw Error("Invalid record.");
+      if (a.type === "delete") {
+        rows.splice(index, 1);
+        break;
+      }
+      if (typeof a.label !== "string" || !a.label.trim() || a.label.length > 70)
+        throw Error("Enter a short description.");
+      const label = a.label.trim();
+      if (!Number.isSafeInteger(a.amount) || a.amount < 1 || a.amount > 1000000)
+        throw Error("Enter $0.01 to $10,000.");
+      const fields = { label, amount: a.amount };
+      if (a.type === "create") rows.unshift({ ...fields, id: s.version + 1 });
+      else Object.assign(previous, fields);
+      break;
+    }
+    case "publish": {
+      const idx = s.drafts?.findIndex((d) => d.id === a.id) ?? -1;
+      if (idx < 0) throw Error("Invalid record.");
+      billing(s, { ...s.drafts.splice(idx, 1)[0], type: "issue" });
+      break;
+    }
     case "fund":
       transfer(s, { amount: a.amount, label: "Add credit", credit: true });
       break;
