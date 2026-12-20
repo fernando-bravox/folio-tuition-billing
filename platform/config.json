@@ -1,0 +1,10 @@
+{
+  "id": "folio",
+  "port": 4101,
+  "keys": [
+    "folio-tuition-billing-oak",
+    "folio-tuition-billing-bay"
+  ],
+  "cover": "../preview.jpg",
+  "app": "../index.html"
+}
